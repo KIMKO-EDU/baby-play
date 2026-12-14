@@ -67,8 +67,8 @@ button{font:inherit;color:inherit;cursor:pointer;touch-action:none}
 .board{flex:1;align-self:stretch;display:flex;align-items:center;justify-content:center;background:#fff;border-radius:5vmin;box-shadow:inset 0 -1vmin 0 #0000000d;padding:3vmin}
 .board svg{width:100%;height:100%}
 .board .p{transition:fill .25s}
-.a-color .pick{display:flex;flex-direction:column;gap:1.6vmin}
-.pk{width:12vmin;height:12vmin;border-radius:3vmin;border:0;background:#fff;padding:1vmin;box-shadow:0 .5vmin 0 #0000001a}
+.a-color .pick{display:flex;flex-direction:column;gap:1.2vmin}
+.pk{width:10.4vmin;height:10.4vmin;border-radius:3vmin;border:0;background:#fff;padding:1vmin;box-shadow:0 .5vmin 0 #0000001a}
 .pk svg{width:100%;height:100%}
 .pk.sel{outline:.7vmin solid #ffb703}
 .pk.star{background:#ffd84d}
@@ -181,19 +181,20 @@ button{font:inherit;color:inherit;cursor:pointer;touch-action:none}
 
 /* 10 동물 세기 농장 */
 .a-count{display:flex;flex-direction:column;background:linear-gradient(#bfe6ff 0 26%,#8fd46f 26%)}
-.pens{flex:1;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4vmin;padding:9vmin 3vmin 3vmin 15vmin}
-.pen{position:relative;background:#b4e69a;border:1vmin solid #c98d52;border-radius:3vmin;display:flex;padding:8vmin 1.5vmin 1.5vmin;transition:box-shadow .3s}
+.pens{flex:1;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4vmin;padding:10vmin 3vmin 3vmin 15vmin}
+.pen{position:relative;background:#b4e69a;border:1vmin solid #c98d52;border-radius:3vmin;display:flex;padding:10vmin 1.5vmin 1.5vmin;transition:box-shadow .3s}
 .pen::before{content:"";position:absolute;left:-1vmin;right:-1vmin;top:-3vmin;height:3vmin;background:repeating-linear-gradient(90deg,#c98d52 0 1.6vmin,transparent 1.6vmin 5vmin);pointer-events:none}
 .pen.done{box-shadow:0 0 0 1vmin #ffd84d,0 0 4vmin #ffd84d}
 .yard{flex:1;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:1vmin}
 .crow{display:flex;justify-content:center;gap:1vmin;flex:none}
 .ca{flex:none}
 .ca svg{width:100%;height:100%}
-.sign{position:absolute;top:-6vmin;left:50%;transform:translateX(-50%);width:min(12vmin,8.5vw);height:min(14vmin,10vw);border:.6vmin dashed #3a2e2a73;border-radius:2.5vmin;background:#fff8e1d9;display:flex;align-items:center;justify-content:center;font-size:7vmin;z-index:2}
+.sign{position:absolute;top:-7vmin;left:50%;transform:translateX(-50%);width:min(14vmin,10vw);height:min(16vmin,12vw);border:.6vmin dashed #3a2e2a73;border-radius:2.5vmin;background:#fff8e1d9;display:flex;align-items:center;justify-content:center;font-size:7vmin;z-index:2}
 .sign:empty::after{content:"?";opacity:.35}
 .sign .ncard{box-shadow:none}
 .cards{flex:none;display:flex;justify-content:center;align-items:center;gap:1.5vmin;padding:2vmin 3vmin;background:#fff6e0;border-top:.8vmin solid #e2c799}
-.cslot{width:min(12vmin,8.5vw);height:min(14vmin,10vw)}
+.cslot{width:min(14vmin,10vw);height:min(16vmin,12vw)}
+.cards{gap:3vmin}
 .ncard{width:100%;height:100%;background:#fff;border-radius:2.5vmin;display:flex;align-items:center;justify-content:center;font-size:min(9vmin,6.5vw);line-height:1;box-shadow:0 .8vmin 0 #00000026;border:.5vmin solid #3a2e2a26}
 @keyframes shake{0%,100%{transform:translateX(0)}25%{transform:translateX(-2vmin)}75%{transform:translateX(2vmin)}}
 .shake{animation:shake .35s ease 2}
@@ -364,6 +365,23 @@ const houseSVG=`<svg viewBox="0 0 100 100"><path d="M18 48 L50 20 L82 48 V84 H18
 function wheelSVG(){let s='';for(let i=0;i<8;i++){const a0=i*Math.PI/4,a1=(i+1)*Math.PI/4;s+=`<path d="M100 100 L${100+92*Math.cos(a0)} ${100+92*Math.sin(a0)} A92 92 0 0 1 ${100+92*Math.cos(a1)} ${100+92*Math.sin(a1)}Z" fill="${[...COLORS,'#4fd1c5'][i]}" stroke="${INK}" stroke-width="4"/>`}
   return `<svg viewBox="0 0 200 200"><circle cx="100" cy="100" r="97" fill="${INK}"/>${s}<circle cx="100" cy="100" r="40" fill="#fff" stroke="${INK}" stroke-width="5"/><svg x="64" y="64" width="72" height="72" viewBox="0 0 200 200">${ANIMALS.cat.draw(c=>c,false)}</svg></svg>`}
 
+const SP=(x,y,s,F)=>`<path d="M${x} ${y-s} Q${x+s*.25} ${y-s*.25} ${x+s} ${y} Q${x+s*.25} ${y+s*.25} ${x} ${y+s} Q${x-s*.25} ${y+s*.25} ${x-s} ${y} Q${x-s*.25} ${y-s*.25} ${x} ${y-s}Z" fill="${F('#ffb703')}" ${S4}/>`;
+const PICS={
+ star:{draw:(F,o)=>`
+  <path d="${[...Array(10)].map((_,i)=>{const r=i%2?42:90,a=-Math.PI/2+i*Math.PI/5;return (i?'L':'M')+(100+r*Math.cos(a)).toFixed(1)+' '+(108+r*Math.sin(a)).toFixed(1)}).join(' ')}Z" fill="${F('#ffd84d')}" ${S}/>
+  ${SP(34,34,16,F)}${SP(168,34,12,F)}
+  ${EYE(84,104)}${EYE(116,104)}
+  <ellipse cx="72" cy="122" rx="9" ry="6" fill="${F('#ff9fb2')}" ${S4}/><ellipse cx="128" cy="122" rx="9" ry="6" fill="${F('#ff9fb2')}" ${S4}/>
+  <path d="M90 122 q10 11 20 0" fill="none" ${S4}/>`},
+ moon:{draw:(F,o)=>`
+  <path d="M120 22 A80 80 0 1 0 120 178 A90 90 0 0 1 120 22Z" fill="${F('#ffe066')}" ${S}/>
+  ${SP(146,56,14,F)}${SP(170,124,11,F)}${SP(132,160,8,F)}
+  <path d="M44 88 q9 8 18 0" fill="none" ${S4}/>
+  <ellipse cx="40" cy="106" rx="8" ry="5.5" fill="${F('#ff9fb2')}" ${S4}/>
+  <path d="M50 116 q8 8 17 1" fill="none" ${S4}/>`}
+};
+const picSVG=(k,outline=false)=>{const d=ANIMALS[k]||PICS[k];const F=outline?(()=>'#ffffff" class="p'):(c=>c);return `<svg viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg">${d.draw(F,outline)}</svg>`};
+
 /* ---------- 1. 색칠놀이 ---------- */
 function actColor(root){
   root.classList.add('a-color');
@@ -373,10 +391,10 @@ function actColor(root){
   let cur=COLS[0],lastEl=null,done=false,animal;
   COLS.forEach((c,i)=>{const b=$('button','sw',pal);b.setAttribute('aria-label','색');b.style.background=c==='rainbow'?'conic-gradient(#ff5d5d,#ffd84d,#7bd389,#5ab0ff,#b28dff,#ff5d5d)':c;if(!i)b.classList.add('sel');
     b.onpointerdown=()=>{cur=c;pal.querySelectorAll('.sw').forEach(x=>x.classList.toggle('sel',x===b));SFX.note(i+1)}});
-  KEYS.forEach(k=>{const b=$('button','pk',pk,animalSVG(k));b.dataset.k=k;b.onpointerdown=()=>{load(k);SFX.whoosh()}});
-  const star=$('button','pk star',pk,shapeSVG('star','#fff'));star.onpointerdown=()=>{fin()};
-  function load(k){animal=k;done=false;board.innerHTML=animalSVG(k,true);try{const sv=board.querySelector('svg'),b=sv.getBBox(),m=10;sv.setAttribute('viewBox',`${b.x-m} ${b.y-m} ${b.width+m*2} ${b.height+m*2}`)}catch(e){}pk.querySelectorAll('.pk[data-k]').forEach(b=>b.classList.toggle('sel',b.dataset.k===k))}
-  function fin(){const s=board.querySelector('svg');s.classList.remove('wiggle');void s.getBoundingClientRect();s.classList.add('wiggle');speak(animal);celebrate()}
+  [...KEYS,'star','moon'].forEach(k=>{const b=$('button','pk',pk,picSVG(k));b.dataset.k=k;b.onpointerdown=()=>{load(k);SFX.whoosh()}});
+  const star=$('button','pk star',pk,`<svg viewBox="0 0 100 100"><path d="M50 88 C20 68 6 52 6 32 C6 16 18 6 32 6 C41 6 47 12 50 19 C53 12 59 6 68 6 C82 6 94 16 94 32 C94 52 80 68 50 88Z" fill="#ff5d8f" ${S4}/></svg>`);star.onpointerdown=()=>{fin()};
+  function load(k){animal=k;done=false;board.innerHTML=picSVG(k,true);try{const sv=board.querySelector('svg'),b=sv.getBBox(),m=10;sv.setAttribute('viewBox',`${b.x-m} ${b.y-m} ${b.width+m*2} ${b.height+m*2}`)}catch(e){}pk.querySelectorAll('.pk[data-k]').forEach(b=>b.classList.toggle('sel',b.dataset.k===k))}
+  function fin(){const s=board.querySelector('svg');s.classList.remove('wiggle');void s.getBoundingClientRect();s.classList.add('wiggle');if(ANIMALS[animal])speak(animal);celebrate()}
   function paintAt(x,y){
     const el=document.elementFromPoint(x,y);
     if(!el||!el.classList||!el.classList.contains('p')||!board.contains(el)||el===lastEl)return;
@@ -593,12 +611,12 @@ function actCount(root){
   function build(){
     root.innerHTML='<div class="pens"></div><div class="cards"></div>';
     const pensEl=root.querySelector('.pens'),cardsEl=root.querySelector('.cards');
-    const ns=shuffle([1,2,3,4,5,6,7,8,9,10]).slice(0,3),ks=shuffle(KEYS).slice(0,3);let solved=0;
+    const ns=shuffle([1,2,3,4,5]).slice(0,3),ks=shuffle(KEYS).slice(0,3);let solved=0;
     pens=ns.map((n,i)=>{const el=$('div','pen',pensEl,'<div class="sign"></div><div class="yard"></div>'),yard=el.querySelector('.yard'),k=ks[i];
       LAY[n].forEach(cnt=>{const row=$('div','crow',yard);for(let j=0;j<cnt;j++){const a=$('div','ca',row,animalSVG(k));a.firstChild.style.animation=`bob 2.6s ease-in-out ${-rand(0,2.6)}s infinite`;a.onpointerdown=()=>{hop(a);cry(k)}}});
       return {el,yard,sign:el.querySelector('.sign'),n,k,done:false}});
     requestAnimationFrame(relayout);
-    for(let n=1;n<=10;n++){const slot=$('div','cslot',cardsEl),cd=$('div','ncard',slot,String(n));cd.style.color=NCOL[n-1];
+    for(let n=1;n<=5;n++){const slot=$('div','cslot',cardsEl),cd=$('div','ncard',slot,String(n));cd.style.color=NCOL[n-1];
       cd.onpointerdown=e=>{if(cd.dataset.in)return;const r=cd.getBoundingClientRect(),ox=e.clientX-r.left,oy=e.clientY-r.top;SFX.tick();
         Object.assign(cd.style,{position:'fixed',left:r.left+'px',top:r.top+'px',width:r.width+'px',height:r.height+'px',zIndex:30,transition:'none',transform:'scale(1.12) rotate(-4deg)'});
         dragging(e,ev=>{cd.style.left=ev.clientX-ox+'px';cd.style.top=ev.clientY-oy+'px'},ev=>{
