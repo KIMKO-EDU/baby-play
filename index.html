@@ -929,7 +929,8 @@ function actABC(root){
     if(old){const o={duration:420,easing:'cubic-bezier(.3,.8,.35,1)'};old.style.pointerEvents='none';
       old.animate([{transform:'translateX(0)',opacity:1},{transform:`translateX(${-dir*55}%)`,opacity:0}],o).onfinish=()=>old.remove();
       cur.animate([{transform:`translateX(${dir*55}%)`,opacity:0},{transform:'translateX(0)',opacity:1}],o);SFX.whoosh()}
-    sayEn(`${String.fromCharCode(65+i)}, ${ABC_W[i]}`)}
+    /* 넘길 때는 읽지 않는다(글자나 그림을 눌러야 읽는다). 앞 장에서 읽던 말은 멈춘다 */
+    try{speechSynthesis.cancel()}catch(e){}}
   /* Z 다음: 축하하고 ABC 노래를 연주한 뒤 A로 돌아간다. 연주 중에 넘기면 노래는 멈춘다 */
   function finale(){const id=++song;playing=true;celebrate();let t=900;
     ABC_TUNE.split(' ').forEach(tk=>{const f=ABC_NOTE[tk[0]],len=(tk[1]==='2'?2:tk[1]==='.'?.5:1)*380;
