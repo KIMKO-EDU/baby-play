@@ -45,8 +45,12 @@ button{font:inherit;color:inherit;cursor:pointer;touch-action:none}
 #home{position:absolute;left:2vmin;top:2vmin;z-index:40;width:11vmin;height:11vmin;min-width:52px;min-height:52px;border-radius:50%;border:0;background:#ffffffd9;display:flex;align-items:center;justify-content:center;box-shadow:0 .6vmin 0 #0000001f;overflow:hidden;padding:0}
 #home::before{content:"";position:absolute;inset:0;background:conic-gradient(#ffb703 calc(var(--p,0)*1turn),transparent 0)}
 #home svg{position:relative;width:60%;height:60%}
+#fs2{position:absolute;left:3vmin;top:calc(3.5vmin + max(11vmin,52px));z-index:40;width:9vmin;height:9vmin;min-width:46px;min-height:46px;border-radius:50%;border:0;background:#ffffffd9;display:none;align-items:center;justify-content:center;box-shadow:0 .6vmin 0 #0000001f;padding:0}
+#fs2 svg{width:52%;height:52%}
+.nofs #fs2{display:flex}
 #toast{position:fixed;left:15vmin;top:4vmin;z-index:41;background:#3a2e2ae6;color:#fff;padding:1.2vmin 2.4vmin;border-radius:99px;font-size:clamp(14px,2.4vmin,20px);opacity:0;transition:opacity .3s;pointer-events:none}
 #toast.on{opacity:1}
+@media (orientation:portrait){#fs2{left:calc(4vmin + max(11vmin,52px));top:3vmin}.nofs #toast{left:calc(6vmin + max(11vmin,52px) + max(9vmin,46px))}}
 .pt{position:fixed;pointer-events:none;z-index:60;line-height:1}
 
 @keyframes wiggle{0%,100%{transform:rotate(0) scale(1)}20%{transform:rotate(-10deg) scale(1.12)}40%{transform:rotate(9deg) scale(1.12)}60%{transform:rotate(-6deg) scale(1.07)}80%{transform:rotate(4deg) scale(1.03)}}
@@ -265,6 +269,7 @@ button{font:inherit;color:inherit;cursor:pointer;touch-action:none}
 <div id="stage" class="screen">
   <div id="act"></div>
   <button id="home" aria-label="처음으로 (길게 누르기)"></button>
+  <button id="fs2" aria-label="전체 화면"><svg viewBox="0 0 24 24"><path d="M3 9V3h6M15 3h6v6M21 15v6h-6M9 21H3v-6" fill="none" stroke="#3a2e2a" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
 </div>
 <div id="voice" class="screen"></div>
 <div id="toast">길게 누르면 처음 화면으로 가요</div>
@@ -1026,9 +1031,9 @@ document.getElementById('logo').insertAdjacentHTML('afterbegin',animalSVG('duck'
 home.innerHTML=houseSVG;
 grid.innerHTML=ACTS.map((a,i)=>`<button class="tile" data-i="${i}" style="--c:${a.c}"><span class="ic">${a.ic}</span><span class="lb">${a.lb}</span></button>`).join('');
 let cleanup=null,wake=null;
-function open(i){ac();SFX.whoosh();menu.classList.remove('on');stage.classList.add('on');act.innerHTML='';const root=$('div','r',act);cleanup=ACTS[i].fn(root)||null;
+function open(i){guardBack();ac();SFX.whoosh();menu.classList.remove('on');stage.classList.add('on');act.innerHTML='';const root=$('div','r',act);cleanup=ACTS[i].fn(root)||null;
   try{navigator.wakeLock&&navigator.wakeLock.request('screen').then(w=>wake=w).catch(()=>{})}catch(e){}}
-function goMenu(){hush();if(cleanup)cleanup();cleanup=null;TIMERS.forEach(clearTimeout);TIMERS.clear();try{speechSynthesis.cancel()}catch(e){}act.innerHTML='';stage.classList.remove('on');menu.classList.add('on');SFX.whoosh()}
+function goMenu(){wantFS=isFS();hush();if(cleanup)cleanup();cleanup=null;TIMERS.forEach(clearTimeout);TIMERS.clear();try{speechSynthesis.cancel()}catch(e){}act.innerHTML='';stage.classList.remove('on');menu.classList.add('on');SFX.whoosh()}
 grid.addEventListener('click',e=>{const t=e.target.closest('.tile');if(t)open(+t.dataset.i)});
 let toastT;
 function notice(msg,ms=1800){toast.textContent=msg;toast.classList.add('on');clearTimeout(toastT);toastT=setTimeout(()=>toast.classList.remove('on'),ms)}
@@ -1081,7 +1086,21 @@ async function record(k,w){
   finally{micBusy=false}
 }
 document.addEventListener('visibilitychange',()=>{if(document.hidden){if(rec&&rec.state!=='inactive')rec.stop();micOff()}});
-document.getElementById('fs').addEventListener('click',()=>{try{const el=document.documentElement;const r=(el.requestFullscreen||el.webkitRequestFullscreen).call(el);r&&r.then&&r.then(()=>screen.orientation&&screen.orientation.lock&&screen.orientation.lock('landscape').catch(()=>{})).catch(()=>{})}catch(e){}});
+/* ---------- 전체 화면 · 뒤로 가기 ---------- */
+const canFS=!!(document.fullscreenEnabled||document.webkitFullscreenEnabled);
+let wantFS=false,fsBusy=false;
+function isFS(){return !!(document.fullscreenElement||document.webkitFullscreenElement)}
+function goFS(){if(!canFS||fsBusy||isFS())return;fsBusy=true;const end=()=>{fsBusy=false};
+  try{const el=document.documentElement;Promise.resolve((el.requestFullscreen||el.webkitRequestFullscreen).call(el)).then(()=>{end();try{screen.orientation.lock('landscape').catch(()=>{})}catch(e){}},end)}catch(e){end()}}
+/* 놀이 중에 풀린 것은 실수로 보고 다음 터치에서 되돌린다. 메뉴에서 풀면 부모가 끈 것으로 본다 */
+function fsState(){if(isFS())wantFS=true;else if(!stage.classList.contains('on'))wantFS=false;document.body.classList.toggle('nofs',canFS&&!isFS())}
+['fullscreenchange','webkitfullscreenchange'].forEach(ev=>document.addEventListener(ev,fsState));fsState();
+addEventListener('pointerup',()=>{if(wantFS&&stage.classList.contains('on'))goFS()},true);
+['fs','fs2'].forEach(id=>document.getElementById(id).addEventListener('click',goFS));
+document.getElementById('fs2').addEventListener('pointerdown',e=>e.stopPropagation());
+/* 놀이 중 뒤로 가기는 기록 한 칸이 대신 받아 앱에서 나가지 않는다 */
+function guardBack(){try{if(!(history.state&&history.state.play))history.pushState({play:1},'')}catch(e){}}
+addEventListener('popstate',()=>{if(stage.classList.contains('on'))guardBack()});
 document.addEventListener('contextmenu',e=>e.preventDefault());
 document.addEventListener('gesturestart',e=>e.preventDefault());
 addEventListener('pointerdown',()=>ac(),{once:true});
